@@ -1,94 +1,27 @@
 
+
 # Gestion des employés
 
-A web-based Human Resources Management System developed with **Spring Boot**, **Thymeleaf**, and **Microsoft SQL Server**.
+A web-based Human Resources Management System developed with **Java, Spring Boot, Thymeleaf, SQL Server, and Python**.
 
-The application simplifies employee record management by providing tools to register employees, manage their personal information, track professional experience, validate employee records, and visualize HR statistics through an interactive dashboard.
+The application allows HR administrators to manage employee records, track professional experiences, validate applications, and monitor HR statistics. It also integrates a machine learning module for employee rejection prediction.
 
 ## Features
 
-### 1. Authentication and Security
-- Secure login system using Spring Security.
-- Password encryption with BCrypt.
-- User accounts stored in the `UTILISATEUR` database table.
-- Role-based access management.
+- **Authentication:** Secure login using Spring Security and BCrypt password encryption.
+- **Employee Management:** Add, view, update, validate, and delete employee records.
+- **Employee Information:** Manage personal details, contact information, children, and professional experiences.
+- **Search & Filtering:** Search employees by name and filter records by department, qualification, hiring date, and status.
+- **Dashboard:** Visualize employee statistics using Chart.js.
+- **AI Prediction:** Predict potential employee application rejection using a Python machine learning model.
 
-### 2. Main Dashboard
-- Centralized navigation to the application's main modules.
-- Access to employee management and statistical information.
+## Technologies
 
-### 3. Pending Employee Records
-- Display of employees awaiting validation.
-- Pagination and filtering by department, qualification, hiring date, and status.
-- Search functionality using employee first and last names.
-
-### 4. Employee Registration
-- Complete employee registration form.
-- Personal and contact information management.
-- Addition of children and professional experiences.
-- Automatic employee ID generation (`EMP0001`, `EMP0002`, etc.).
-
-### 5. Employee Details and Management
-- View complete employee records.
-- Edit personal and professional information.
-- Manage associated children and professional experiences.
-- Validate employee records or delete them when necessary.
-
-### 6. Statistical Dashboard
-Interactive dashboard featuring:
-- Total employee statistics.
-- Male and female employee distribution.
-- Employee distribution by department.
-- Employee distribution by qualification.
-- Statistics based on the number of children.
-
-Charts are implemented using **Chart.js**.
-
-## Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Java 17 | Programming language |
-| Spring Boot 3.3 | Backend framework |
-| Spring MVC | Web application architecture |
-| Spring Data JPA | Database interaction |
-| Spring Security | Authentication and authorization |
-| Thymeleaf | Server-side HTML rendering |
-| Hibernate | ORM framework |
-| Microsoft SQL Server | Relational database |
-| Maven | Dependency and project management |
-| Chart.js | Statistical visualization |
-| JUnit 5 | Unit testing |
-
-## Project Architecture
-
-The application follows a layered MVC architecture, separating presentation, business logic, and data access.
-
-```text
-Browser
-   |
-   v
-Controller Layer
-   |
-   v
-Service Layer
-   |
-   v
-Repository Layer
-   |
-   v
-SQL Server Database
-```
-
-The application is organized into the following layers:
-
-- **Controller:** Handles HTTP requests, communicates with services, and returns the appropriate views.
-- **Service:** Implements business logic, validation rules, transactions, and statistical operations.
-- **Repository:** Handles database operations through Spring Data JPA.
-- **Model:** Contains JPA entities representing the database tables.
-- **DTO:** Transfers structured data between application layers and the views.
-- **Mapper:** Converts form data into application objects.
-- **Exception:** Provides centralized exception handling.
+- **Backend:** Java 17, Spring Boot 3.3, Spring MVC, Spring Data JPA, Hibernate.
+- **Frontend:** Thymeleaf, HTML, CSS, JavaScript, Chart.js.
+- **Database:** Microsoft SQL Server.
+- **Artificial Intelligence:** Python, Machine Learning, Scikit-learn.
+- **Tools:** Maven, JUnit 5.
 
 ## Project Structure
 
@@ -97,189 +30,125 @@ projet-gestion-employes/
 │
 ├── src/
 │   └── main/
-│       ├── java/
-│       │   └── com/
-│       │       └── maintenance/
-│       │           │
-│       │           ├── controller/
-│       │           │   ├── DashboardController.java
-│       │           │   ├── EmployeController.java
-│       │           │   └── LoginController.java
-│       │           │
-│       │           ├── model/
-│       │           │   ├── Employe.java
-│       │           │   ├── Enfant.java
-│       │           │   ├── Experience.java
-│       │           │   ├── PredictionIA.java
-│       │           │   ├── StatutEmploye.java
-│       │           │   └── Utilisateur.java
-│       │           │
-│       │           └── repository/
-│       │               ├── EmployeRepository.java
-│       │               ├── EnfantRepository.java
-│       │               ├── ExperienceRepository.java
-│       │               ├── PredictionIARepository.java
-│       │               └── UtilisateurRepository.java
+│       ├── java/com/maintenance/
+│       │   ├── controller/
+│       │   ├── model/
+│       │   └── repository/
 │       │
 │       └── resources/
 │           ├── static/
 │           │   ├── css/
-│           │   │   └── style.css
-│           │   │
 │           │   └── js/
-│           │       └── app.js
-│           │
 │           ├── templates/
-│           │   ├── Menu.html
-│           │   ├── employe-ajouter.html
-│           │   ├── employe-details.html
-│           │   ├── employes-attente.html
-│           │   ├── login.html
-│           │   └── tableau-de-bord.html
-│           │
 │           └── application.properties.example
+│
+├── ia/
+│   ├── donnees/
+│   ├── modele/
+│   ├── api.py
+│   ├── entrainer.py
+│   ├── comparer_modeles.py
+│   ├── features.py
+│   ├── explication.py
+│   ├── generer_donnees.py
+│   └── requirements.txt
+│
+├── sql/
+│   ├── 01_ajout_ia.sql
+│   ├── 02_donnees_synthetiques.sql
+│   └── 03_supprimer_donnees_synthetiques.sql
 │
 ├── .gitignore
 └── README.md
 ```
 
-## Database Design
+## Architecture
 
-The application uses a Microsoft SQL Server database named **`Stage`**.
+The project is organized into three main components:
 
-### Main Database Tables
+- **Spring Boot:** Handles application logic, employee management, authentication, and communication with the database.
+- **Thymeleaf:** Provides the web interface and displays application data.
+- **Python AI Module:** Handles data preparation, model training, evaluation, and rejection predictions through an API.
 
-| Table | Entity | Primary Key | Description |
-|---|---|---|---|
-| `EMPLOYER_UNITE` | Employe | MATEMP | Employee personal and professional information |
-| `ENFANT_UNITE` | Enfant | MATEMP + NOMENF | Employee's children |
-| `EXPERIENCE_UNITE` | Experience | ID_EXP | Previous professional experiences |
-| `UTILISATEUR` | Utilisateur | id | Application user accounts and roles |
+SQL scripts are provided to configure the database and manage synthetic data.
 
-The `ENFANT_UNITE` and `EXPERIENCE_UNITE` tables are associated with employees through the `MATEMP` column.
+## Database
 
-### Employee Record Status
+The application uses a Microsoft SQL Server database named `Stage`.
 
-Employee records can have different statuses:
+Main tables:
 
-- `NOUVEAU`
-- `EN_COURS`
-- `EN_ATTENTE`
-- `VALIDE`
-- `REJETE`
+| Table | Description |
+|---|---|
+| `EMPLOYER_UNITE` | Employee information |
+| `ENFANT_UNITE` | Employee's children |
+| `EXPERIENCE_UNITE` | Professional experiences |
+| `UTILISATEUR` | Application accounts |
+| AI prediction table | Stores AI prediction records |
 
-## Installation and Configuration
+## Installation and Execution
 
 ### Prerequisites
 
-Make sure the following tools are installed:
+- JDK 17 or later
+- Maven 3.8+
+- Microsoft SQL Server
+- Python 3.10 or later
 
-- JDK 17 or later.
-- Maven 3.8 or later.
-- Microsoft SQL Server.
-- An IDE such as IntelliJ IDEA, Eclipse, or NetBeans.
-
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/USERNAME/REPOSITORY.git
 cd REPOSITORY
 ```
 
-Replace `USERNAME` and `REPOSITORY` with your GitHub repository information.
+### 2. Configure the database
 
-### 2. Create the Database
+Create the `Stage` database in SQL Server and configure the connection in `src/main/resources/application.properties`.
 
-Create a SQL Server database named:
+Use `application.properties.example` as a reference.
 
-```sql
-CREATE DATABASE Stage;
-```
-
-### 3. Configure Database Connection
-
-Open:
-
-```text
-src/main/resources/application.properties
-```
-
-Configure the database connection using your SQL Server credentials:
-
-```properties
-DB_URL=jdbc:sqlserver://localhost:1433;databaseName=Stage;encrypt=true;trustServerCertificate=true
-DB_USERNAME=sa
-DB_PASSWORD=your_password
-```
-
-Alternatively, configure these values through environment variables.
-
-### 4. Run the Application
-
-From the project directory, execute:
+### 3. Run the Spring Boot application
 
 ```bash
 mvn spring-boot:run
 ```
 
-Once the application starts, open your browser and navigate to:
+Open your browser at:
 
 http://localhost:8080/
 
-### 5. Default Administrator Account
+### 4. Set up the AI module
 
-During the first startup, the application automatically creates an administrator account if no users exist in the database.
-
-| Field | Default Value |
-|---|---|
-| Username | `admin` |
-| Password | `admin123` |
-
-The credentials can be modified in `application.properties`:
-
-```properties
-app.admin.username=admin
-app.admin.password=admin123
+```bash
+cd ia
+pip install -r requirements.txt
 ```
 
-**Security Note:** Change the default administrator password before deploying the application in a production environment.
+Use the provided scripts to generate data, train the model, and launch the AI API.
 
-## Main Application Routes
+### 5. Run tests
 
-| HTTP Method | Endpoint | Description |
-|---|---|---|
-| GET | `/login` | Login page |
-| GET | `/` | Main menu |
-| GET | `/menu` | Main navigation |
-| GET | `/tableau-de-bord` | Statistical dashboard |
-| GET | `/employes-en-attente` | Pending employee list |
-| GET / POST | `/employes-en-attente/ajouter` | Register a new employee |
-| GET / POST | `/employes-en-attente/{matEmp}` | View or update an employee |
-| POST | `/employes-en-attente/{matEmp}/valider` | Validate an employee record |
-| POST | `/employes-en-attente/{matEmp}/supprimer` | Delete an employee record |
-| POST | `/logout` | Log out |
-
-## Testing
-
-The project uses JUnit 5 for unit testing.
-
-To execute the test suite, run:
+From the project root:
 
 ```bash
 mvn test
 ```
 
-## Future Improvements
+## AI Module
 
-Potential extensions include:
+The AI component provides an employee rejection prediction system.
 
-- Advanced employee search and filtering.
-- Exporting employee records and statistics.
-- Improved role-based permissions.
-- Additional HR reporting features.
-- Enhanced dashboard visualizations.
+Its main operations include:
+
+- Data preparation and feature engineering.
+- Machine learning model training.
+- Model comparison and evaluation.
+- Prediction API integration.
+- Model explanation and reporting.
+
+The trained model and its evaluation results are stored in the `ia/modele/` directory.
 
 ---
 
-**Developed with Java, Spring Boot, Thymeleaf, and Microsoft SQL Server.**
-
+**Developed with Java, Spring Boot, Thymeleaf, SQL Server, and Python.**

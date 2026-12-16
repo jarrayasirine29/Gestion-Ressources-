@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Détails - ' + ${employe.nomComplet}">Détails de l'employé</title>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}" />
+    <style>
+        /* --- Panneau "Recommandation IA" --- */
+        .ia-panel { margin: 16px 0; padding: 16px 20px; border-radius: 12px; border: 1px solid #e5e9ea;
+                    border-left: 6px solid #94a3b8; background: #fff; }
+        .ia-panel.ia-FAIBLE { border-left-color: #16a34a; background: #f3faf5; }
+        .ia-panel.ia-MOYEN  { border-left-color: #d97706; background: #fffaf0; }
+        .ia-panel.ia-ELEVE  { border-left-color: #dc2626; background: #fef5f5; }
+        .ia-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .ia-titre { font-size: 13px; color: #6b7280; font-weight: 600; letter-spacing: .3px; }
+        .ia-reco { font-size: 18px; font-weight: 700; margin-top: 2px; }
+        .ia-score { font-size: 28px; font-weight: 800; text-align: right; line-height: 1; }
+        .ia-score small { display: block; font-size: 12px; font-weight: 500; color: #6b7280; margin-top: 4px; }
+        .ia-raisons { margin: 10px 0 0 18px; padding: 0; font-size: 14px; }
+        .ia-note { margin-top: 10px; font-size: 12px; color: #6b7280; }
+        .ia-indispo { margin: 16px 0; padding: 10px 14px; border-radius: 10px; background: #f3f6f7;
+                      color: #6b7280; font-size: 13px; }
+    </style>
+</head>
+<body>
+<main class="main-content" style="max-width:1400px; margin:0 auto; padding:24px 32px;">
+
+    <div class="topbar">
+        <div class="topbar-left">
+            <a href="/menu" class="btn-retour">← Retour au menu</a>
+        </div>
+        <div class="topbar-right">
+            <div class="search-box">
+                🔍 <input type="text" placeholder="Rechercher (employé, email...)" />
+            </div>
+            <div class="notif">
+                🔔 <span class="badge">3</span>
+            </div>
+            <div class="user-menu">
+                👤 Admin RH ▾
+            </div>
+        </div>
+    </div>
+
+        <div class="breadcrumb">
+            <a href="/employes-en-attente">Employés en attente</a> &gt; <span>Détails de l'employé</span>
+        </div>
+
+        <form th:action="@{/employes-en-attente/{matEmp}(matEmp=${employe.matEmp})}" method="post" id="formEmploye">
+
+        <div class="page-header">
+            <h1 th:text="'Détails de l\'employé'">Détails de l'employé</h1>
+            <div class="page-actions">
+                <a href="/employes-en-attente" class="btn btn-outline">Annuler</a>
+                <button type="submit" class="btn btn-secondary">Enregistrer</button>
+                <button type="submit" class="btn btn-primary"
+                        th:formaction="@{/employes-en-attente/{matEmp}/valider(matEmp=${employe.matEmp})}">Valider</button>
+            </div>
+        </div>
+
+        <div class="employe-banner">
+            <span class="avatar-large">👤</span>
+            <div>
+                <div class="employe-banner-nom">
+                    <span th:text="${employe.nomComplet}">Nom</span>
+                    <span class="badge-statut" th:classappend="'statut-' + ${employe.statut}" th:text="${employe.statut != null ? employe.statut.libelle : 'Non défini'}">Nouveau</span>
+                </div>
+                <div class="employe-banner-info">
+                    Matricule : <strong th:text="${employe.matEmp}">-</strong>
+                    &nbsp;|&nbsp; Qualification : <strong th:text="${employe.codQual != null ? employe.codQual : '-'}">-</strong>
+                    &nbsp;|&nbsp; Service : <strong th:text="${employe.matSer != null ? employe.matSer : '-'}">-</strong>
+                </div>
+                <div class="employe-banner-info">
+                    Date d'embauche :
+                    <strong th:text="${employe.dateEmbauche != null ? #temporals.format(employe.dateEmbauche, 'dd/MM/yyyy') : '-'}">-</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Recommandation IA (aide a la decision : l'humain decide) ===== -->
+        <div class="ia-panel" th:if="${predictionIA != null}" th:classappend="'ia-' + ${predictionIA.niveauRisque}">
+            <div class="ia-entete">
+                <div>
+                    <div class="ia-titre">&#129302; RECOMMANDATION IA</div>
+                    <div class="ia-reco" th:text="${predictionIA.recommandation}">Validation conseillee</div>
+                </div>
+                <div class="ia-score">
+                    <span th:text="${predictionIA.probabilitePourcent} + ' %'">0 %</span>
+                    <small>risque de rejet</small>
+                </div>
+            </div>
+            <ul class="ia-raisons">
+                <li th:each="r : ${predictionIA.raisons}" th:text="${r}">Raison</li>
+            </ul>
+            <div class="ia-note">
+                Aide a la decision uniquement : la validation ou le rejet reste votre decision.
+                Modele <span th:text="${predictionIA.versionModele}">version</span>.
+            </div>
+        </div>
+        <div class="ia-indispo" th:if="${predictionIA == null}">
+            &#129302; Recommandation IA indisponible (service IA arrete ou desactive).
+        </div>
+
+        <!-- Onglets -->
+        <div class="tabs">
+            <button type="button" class="tab-link active" data-tab="infos">Informations personnelles</button>
+            <button type="button" class="tab-link" data-tab="enfants">Enfants</button>
+            <button type="button" class="tab-link" data-tab="experiences">Expériences</button>
+        </div>
+
+        <!-- Onglet : Informations personnelles -->
+        <div class="tab-content active" id="tab-infos">
+            <div class="two-columns">
+                <div class="panel">
+                    <h3>Identification</h3>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Matricule (MATEMP)</label>
+                            <input type="text" th:value="${employe.matEmp}" readonly />
+                        </div>
+                        <div class="form-field">
+                            <label>Nom</label>
+                            <input type="text" name="nom" th:value="${employe.nom}" />
+                        </div>
+                        <div class="form-field">
+                            <label>Prénom</label>
+                            <input type="text" name="prenom" th:value="${employe.prenom}" />
+                        </div>
+                        <div class="form-field">
+                            <label>Date de naissance</label>
+                            <input type="date" name="dateNaissance" th:value="${employe.dateNaissance}" />
+                        </div>
+                        <div class="form-field">
+                            <label>Lieu de naissance</label>
+                            <input type="text" name="lieuNaissance" th:value="${employe.lieuNaissance}" />
+                        </div>
+                        <div class="form-field">
+                            <label>Nationalité</label>
+                            <input type="text" name="nationalite" th:value="${employe.nationalite}" />
+                        </div>
+                        <div class="form-field">
+                            <label>Sexe</label>
+                            <select name="sexe">
+                                <option value="F" th:selected="${employe.sexe == 'F'}">Féminin</option>
+                                <option value="M" th:selected="${employe.sexe == 'M'}">Masculin</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Situation matrimoniale</label>
+                            <select name="situationMatrimoniale">
+                                <option value="C" th:selected="${employe.situationMatrimoniale == 'C'}">Célibataire</option>
+                                <option value="M" th:selected="${employe.situationMatrimoniale == 'M'}">Marié(e)</option>
+                                <option value="D" th:selected="${employe.situationMatrimoniale == 'D'}">Divorcé(e)</option>
+                                <option value="V" th:selected="${employe.situationMatrimoniale == 'V'}">Veuf / Veuve</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Nombre d'enfants</label>
+                            <input type="number" name="nombreEnfants" th:value="${employe.nombreEnfants}" />
+                        </div>
+                        <div class="form-field">
+                            <label>CIN</label>
+                            <input type="text" name="cin" th:value="${employe.cin}" />
+                        </div>
+                        <div class="form-field">
+                            <label>Date CIN</label>
+                            <input type="date" name="dateCin" th:value="${employe.dateCin}" />
+                        </div>
+                    </div>
+
+                    <h3>Sécurité sociale</h3>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Numéro CNSS</label>
+                            <input type="text" name="numCnss" th:value="${employe.numCnss}" />
+                        </div>
+                        <div class="form-field">
+                            <label>Date CNSS</label>
+                            <input type="date" name="dateCnss" th:value="${employe.dateCnss}" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Coordonnées</h3>
+                    <div class="form-field">
+                        <label>Email</label>
+                        <input type="email" name="email" th:value="${employe.email}" />
+                    </div>
+                    <div class="form-field">
+                        <label>Téléphone portable</label>
+                        <input type="text" name="telPortable" th:value="${employe.telPortable}" />
+                    </div>
+                    <div class="form-field">
+                        <label>Téléphone fixe</label>
+                        <input type="text" name="telFixe" th:value="${employe.telFixe}" />
+                    </div>
+                    <div class="form-field">
+                        <label>Adresse</label>
+                        <textarea name="adresse" th:text="${employe.adresse}"></textarea>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Ville</label>
+                            <input type="text" name="ville" th:value="${employe.ville}" />
+                        </div>
+                        <div class="form-field">
+                            <label>Code postal</label>
+                            <input type="text" name="codePostal" th:value="${employe.codePostal}" />
+                        </div>
+                    </div>
+
+                    <h3>Poste</h3>
+                    <div class="form-field">
+                        <label>Service (MATSER)</label>
+                        <input type="text" name="matSer" th:value="${employe.matSer}" list="liste-services" />
+                        <datalist id="liste-services">
+                            <option th:each="s : ${services}" th:value="${s}"></option>
+                        </datalist>
+                    </div>
+                    <div class="form-field">
+                        <label>Qualification (CODQUAL)</label>
+                        <input type="text" name="codQual" th:value="${employe.codQual}" list="liste-qualifications" />
+                        <datalist id="liste-qualifications">
+                            <option th:each="q : ${qualifications}" th:value="${q}"></option>
+                        </datalist>
+                    </div>
+                    <div class="form-field">
+                        <label>Date d'embauche</label>
+                        <input type="date" name="dateEmbauche" th:value="${employe.dateEmbauche}" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onglet : Enfants -->
+        <div class="tab-content" id="tab-enfants">
+            <div class="panel">
+                <h3>Enfants</h3>
+                <table class="table-employes">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Date de naissance</th>
+                            <th>Niveau scolaire</th>
+                            <th>Rang</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(enfants)}">
+                            <td colspan="4" class="empty-state">Aucun enfant enregistré.</td>
+                        </tr>
+                        <tr th:each="enf : ${enfants}">
+                            <td th:text="${enf.nomEnf}">-</td>
+                            <td th:text="${enf.datNais != null ? #temporals.format(enf.datNais, 'dd/MM/yyyy') : '-'}">-</td>
+                            <td th:text="${enf.nivScol != null ? enf.nivScol : '-'}">-</td>
+                            <td th:text="${enf.rang != null ? enf.rang : '-'}">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Onglet : Expériences -->
+        <div class="tab-content" id="tab-experiences">
+            <div class="panel">
+                <h3>Expériences professionnelles</h3>
+                <table class="table-employes">
+                    <thead>
+                        <tr>
+                            <th>Poste</th>
+                            <th>Lieu</th>
+                            <th>Date début</th>
+                            <th>Date fin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(experiences)}">
+                            <td colspan="4" class="empty-state">Aucune expérience enregistrée.</td>
+                        </tr>
+                        <tr th:each="exp : ${experiences}">
+                            <td th:text="${exp.poste}">-</td>
+                            <td th:text="${exp.lieu != null ? exp.lieu : '-'}">-</td>
+                            <td th:text="${exp.dateDebut != null ? #temporals.format(exp.dateDebut, 'dd/MM/yyyy') : '-'}">-</td>
+                            <td th:text="${exp.dateFin != null ? #temporals.format(exp.dateFin, 'dd/MM/yyyy') : '-'}">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        </form>
+    </main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,592 @@
+:root {
+    /* ---------- Palette "Santé" ----------
+       Inspirée des logiciels de gestion du personnel santé (teal clinique,
+       bleu médical, vert positif, corail pour les alertes/urgences).
+    */
+    --bleu-marine: #0b2e3c;        /* bleu-nuit clinique (sidebar) */
+    --bleu-marine-clair: #123c4d;  /* variante plus claire de la sidebar */
+    --vert: #0d9488;               /* teal médical (accent principal / actions positives) */
+    --vert-fonce: #0b7d72;         /* teal foncé (hover) */
+    --gris-fond: #f4f8f9;          /* fond général : blanc clinique légèrement bleuté */
+    --gris-bordure: #dde7ea;       /* bordures : gris-bleu très doux */
+    --texte-principal: #16232a;    /* texte principal, presque noir-ardoise */
+    --texte-secondaire: #5b7480;   /* texte secondaire, gris-bleu */
+    --bleu-badge: #0284c7;         /* bleu médical (badges info / "Nouveau") */
+    --orange-badge: #d97706;       /* ambre (badges "en cours") */
+    --violet-badge: #7c6ff0;       /* violet doux (badges "en attente") */
+    --corail-alerte: #e11d48;      /* corail (alertes / urgences / suppression) */
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--gris-fond);
+    color: var(--texte-principal);
+    font-size: 14px;
+}
+
+
+.app-layout { display: flex; min-height: 100vh; }
+
+/* ---------- SIDEBAR ---------- */
+.sidebar {
+    width: 250px;
+    background: var(--bleu-marine);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    flex-shrink: 0;
+    /* Fin liseré teal en haut de la sidebar : signature "santé" discrète */
+    box-shadow: inset 3px 0 0 var(--vert);
+}
+.sidebar-logo { display: flex; align-items: center; gap: 8px; padding: 0 20px 20px; font-weight: 700; font-size: 18px; }
+.sidebar-logo .logo-icon { color: var(--vert); }
+.sidebar-nav { display: flex; flex-direction: column; flex: 1; }
+.sidebar-nav a {
+    color: #a9c2ca;
+    text-decoration: none;
+    padding: 11px 20px;
+    font-size: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-left: 3px solid transparent;
+}
+.sidebar-nav a:hover { background: rgba(255,255,255,0.06); }
+.sidebar-nav a.active { background: rgba(13,148,136,0.18); color: #fff; border-left-color: var(--vert); }
+.sidebar-help { margin: 20px; padding: 14px; background: var(--bleu-marine-clair); border-radius: 10px; font-size: 12px; }
+.sidebar-help p { margin: 0 0 2px; font-weight: 600; }
+.sidebar-help small { color: #7fa0ab; }
+
+/* ---------- MAIN ---------- */
+.main-content { flex: 1; padding: 24px 32px; max-width: 1400px; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.search-box { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--gris-bordure); border-radius: 8px; padding: 8px 14px; width: 360px; }
+.search-box input { border: none; outline: none; flex: 1; }
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.bell { position: relative; }
+.bell .badge { position: absolute; top: -6px; right: -8px; background: var(--corail-alerte); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 8px; }
+.admin-name { font-weight: 600; }
+.back-btn { text-decoration: none; color: var(--texte-principal); font-size: 20px; background: #fff; border: 1px solid var(--gris-bordure); border-radius: 8px; padding: 6px 12px; }
+
+.breadcrumb { color: var(--texte-secondaire); margin-bottom: 8px; font-size: 13px; }
+.breadcrumb a { color: var(--texte-secondaire); text-decoration: none; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 20px; }
+.page-header h1 { margin: 0; font-size: 24px; }
+.subtitle { margin: 4px 0 0; color: var(--texte-secondaire); }
+.page-actions { display: flex; gap: 10px; }
+
+/* ---------- BOUTONS ---------- */
+.btn { border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: background 0.15s ease, box-shadow 0.15s ease; }
+.btn-primary { background: var(--vert); color: #fff; }
+.btn-primary:hover { background: var(--vert-fonce); }
+.btn-secondary { background: #fff; color: var(--texte-principal); border: 1px solid var(--gris-bordure); }
+.btn-outline { background: #fff; color: var(--texte-principal); border: 1px solid var(--gris-bordure); }
+.btn-outline:hover { border-color: var(--vert); color: var(--vert-fonce); }
+
+/* ---------- FILTRES ---------- */
+.filters-card { background: #fff; border: 1px solid var(--gris-bordure); border-radius: 12px; padding: 20px; display: flex; gap: 16px; align-items: end; flex-wrap: wrap; margin-bottom: 20px; }
+.filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 160px; }
+.filter-group label { font-size: 12px; color: var(--texte-secondaire); }
+.filter-group select, .filter-group input { padding: 9px 10px; border: 1px solid var(--gris-bordure); border-radius: 8px; }
+.filter-actions { display: flex; gap: 10px; margin-left: auto; }
+
+/* ---------- STATS ---------- */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat-card { background: #fff; border: 1px solid var(--gris-bordure); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; }
+.stat-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #e6f4f6; }
+.stat-icon.blue { background: #e0f2fe; }
+.stat-icon.green { background: #ccfbf1; }
+.stat-icon.orange { background: #fef3c7; }
+.stat-icon.purple { background: #ede9fe; }
+.stat-value { font-size: 20px; font-weight: 700; }
+.stat-label { color: var(--texte-secondaire); font-size: 12px; }
+
+/* ---------- TABLEAU ---------- */
+.table-card { background: #fff; border: 1px solid var(--gris-bordure); border-radius: 12px; padding: 10px 0; }
+table { width: 100%; border-collapse: collapse; }
+thead th { text-align: left; font-size: 12px; color: var(--texte-secondaire); padding: 10px 16px; border-bottom: 1px solid var(--gris-bordure); }
+tbody td { padding: 12px 16px; border-bottom: 1px solid #eef3f4; vertical-align: middle; }
+.employe-cell { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.avatar-initiales { width: 34px; height: 34px; border-radius: 50%; background: #ccfbf1; color: #0f766e; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+.employe-nom { font-weight: 600; }
+.employe-email { color: var(--texte-secondaire); font-size: 12px; }
+.empty-row { text-align: center; color: var(--texte-secondaire); padding: 30px; }
+
+.badge-statut { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.statut-NOUVEAU { background: #e0f2fe; color: var(--bleu-badge); }
+.statut-EN_COURS { background: #fef3c7; color: var(--orange-badge); }
+.statut-EN_ATTENTE { background: #ede9fe; color: var(--violet-badge); }
+.statut-VALIDE { background: #ccfbf1; color: var(--vert-fonce); }
+.statut-REJETE { background: #fee2e2; color: var(--corail-alerte); }
+
+.btn-more { background: none; border: none; cursor: pointer; font-size: 16px; }
+.dropdown { position: relative; display: inline-block; }
+.dropdown-menu { display: none; position: absolute; right: 0; background: #fff; border: 1px solid var(--gris-bordure); border-radius: 8px; min-width: 160px; box-shadow: 0 4px 12px rgba(11,46,60,0.10); z-index: 10; }
+.dropdown:hover .dropdown-menu { display: block; }
+.dropdown-menu a, .dropdown-menu button { display: block; width: 100%; text-align: left; padding: 10px 14px; border: none; background: none; cursor: pointer; text-decoration: none; color: var(--texte-principal); font-size: 13px; }
+.dropdown-menu a:hover, .dropdown-menu button:hover { background: var(--gris-fond); }
+.text-danger { color: var(--corail-alerte) !important; }
+
+.pagination-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 4px; color: var(--texte-secondaire); font-size: 13px; }
+.pagination-links a { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: 4px; border-radius: 6px; text-decoration: none; color: var(--texte-principal); border: 1px solid transparent; }
+.pagination-links a.active { border-color: var(--vert); color: var(--vert-fonce); font-weight: 700; }
+
+/* ---------- PAGE DETAIL ---------- */
+.employe-banner { background: #fff; border: 1px solid var(--gris-bordure); border-radius: 12px; padding: 20px; display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+.avatar-large { width: 60px; height: 60px; border-radius: 50%; background: #ccfbf1; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.employe-banner-nom { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.employe-banner-info { color: var(--texte-secondaire); font-size: 13px; margin-top: 2px; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--gris-bordure); margin-bottom: 20px; overflow-x: auto; }
+.tab-link { background: none; border: none; padding: 12px 14px; font-size: 13px; color: var(--texte-secondaire); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab-link.active { color: var(--vert-fonce); border-bottom-color: var(--vert-fonce); font-weight: 600; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.two-columns { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; }
+.panel { background: #fff; border: 1px solid var(--gris-bordure); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.panel h3 { font-size: 14px; margin: 0 0 14px; color: var(--bleu-marine); }
+.panel h3:not(:first-child) { margin-top: 20px; }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 6px; }
+.form-grid.five { grid-template-columns: repeat(5, 1fr); }
+.form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.form-field label { font-size: 12px; color: var(--texte-secondaire); }
+.form-field input, .form-field select, .form-field textarea {
+    padding: 9px 10px; border: 1px solid var(--gris-bordure); border-radius: 8px; font-family: inherit; font-size: 13px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+    outline: none; border-color: var(--vert); box-shadow: 0 0 0 3px rgba(13,148,136,0.12);
+}
+.form-field textarea { min-height: 60px; resize: vertical; }
+
+.dropzone { border: 1.5px dashed var(--gris-bordure); border-radius: 10px; padding: 30px; text-align: center; color: var(--texte-secondaire); position: relative; }
+.dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dropzone p { margin: 6px 0; }
+
+@media (max-width: 1000px) {
+    .two-columns { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .form-grid, .form-grid.five { grid-template-columns: 1fr 1fr; }
+}
+
+/* =====================================================
+   AJOUTS : classes utilisées dans le HTML mais absentes
+   du style.css d'origine
+   ===================================================== */
+
+/* ---------- Sidebar (fragments.html) ---------- */
+.logo { display: flex; align-items: center; gap: 8px; padding: 0 20px 20px; font-weight: 700; font-size: 18px; }
+.logo-dot { color: var(--vert); }
+.menu { display: flex; flex-direction: column; flex: 1; }
+.menu a {
+    color: #a9c2ca;
+    text-decoration: none;
+    padding: 11px 20px;
+    font-size: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.menu a:hover { background: rgba(255,255,255,0.06); }
+.menu a.active { background: rgba(13,148,136,0.18); color: #fff; }
+
+/* ---------- Topbar (fragments.html) ---------- */
+.topbar-left { display: flex; align-items: center; }
+.btn-retour {
+    text-decoration: none; color: var(--texte-principal); font-size: 14px;
+    background: #fff; border: 1px solid var(--gris-bordure); border-radius: 8px; padding: 6px 12px;
+}
+.notif { position: relative; cursor: pointer; }
+.notif .badge {
+    position: absolute; top: -6px; right: -8px; background: var(--corail-alerte); color: #fff;
+    font-size: 10px; padding: 1px 5px; border-radius: 8px;
+}
+.user-menu { font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+
+/* ---------- Boutons manquants ---------- */
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-danger { background: #fee2e2; color: var(--corail-alerte); }
+.btn-danger:hover { background: #fecdd3; }
+
+/* ---------- Page "employes-attente.html" ---------- */
+.stats-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+
+.filtres-form {
+    background: #fff; border: 1px solid var(--gris-bordure); border-radius: 12px; padding: 20px;
+    display: flex; gap: 16px; align-items: end; flex-wrap: wrap; margin-bottom: 20px;
+}
+.filtres-actions { display: flex; gap: 10px; margin-left: auto; }
+
+.table-employes {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border: 1px solid var(--gris-bordure); border-radius: 12px;
+}
+.table-employes thead th {
+    text-align: left; font-size: 12px; color: var(--texte-secondaire);
+    padding: 10px 16px; border-bottom: 1px solid var(--gris-bordure);
+}
+.table-employes tbody td {
+    padding: 12px 16px; border-bottom: 1px solid #eef3f4; vertical-align: middle;
+}
+.empty-state { text-align: center; color: var(--texte-secondaire); padding: 30px; }
+
+.pagination { display: flex; gap: 4px; padding: 14px 0; }
+.page-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 6px; text-decoration: none;
+    color: var(--texte-principal); border: 1px solid transparent;
+}
+.page-link.active { border-color: var(--vert); color: var(--vert-fonce); font-weight: 700; }
+
+/* ---------- page-header : espace pour le bouton "+ Ajouter" ---------- */
+.page-header .page-actions .btn { white-space: nowrap; }
+
+/* =====================================================
+   AJOUTS : tableau dynamique (Enfants / Expériences)
+   ===================================================== */
+
+.hint {
+    font-size: 12px;
+    color: var(--texte-secondaire);
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 0 0 16px;
+}
+
+.table-dynamique {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+}
+.table-dynamique thead th {
+    text-align: left;
+    font-size: 12px;
+    color: var(--texte-secondaire);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gris-bordure);
+    white-space: nowrap;
+}
+.table-dynamique tbody td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #eef3f4;
+    vertical-align: middle;
+}
+.table-dynamique tbody tr:hover {
+    background: var(--gris-fond);
+}
+.table-dynamique input[type="text"],
+.table-dynamique input[type="date"],
+.table-dynamique input[type="number"] {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--gris-bordure);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.cell-checkbox {
+    text-align: center;
+    width: 90px;
+}
+.table-dynamique .chk-bool {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--vert);
+    cursor: pointer;
+}
+
+.table-dynamique .btn-supprimer-ligne {
+    padding: 6px 12px;
+    font-size: 12px;
+    background: #fee2e2;
+    color: var(--corail-alerte);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.table-dynamique .btn-supprimer-ligne:hover {
+    background: #fecdd3;
+}
+
+#btn-ajouter-enfant,
+#btn-ajouter-experience {
+    margin-top: 4px;
+}
+
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--bleu-marine), var(--bleu-marine-clair));
+    padding: 20px;
+}
+
+.login-card {
+    background: #fff;
+    width: 100%;
+    max-width: 380px;
+    padding: 36px 32px;
+    border-radius: 16px;
+    box-shadow: 0 20px 45px rgba(11, 46, 60, 0.25);
+    text-align: center;
+}
+
+.login-card .logo {
+    justify-content: center;
+    padding: 0 0 24px;
+}
+
+.login-card .logo-texte {
+    color: var(--texte-principal);
+}
+
+.login-title {
+    font-size: 18px;
+    color: var(--bleu-marine);
+    margin: 0 0 28px;
+    font-weight: 700;
+}
+
+.login-card .form-field {
+    text-align: left;
+    margin-bottom: 16px;
+}
+
+.login-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--texte-secondaire);
+    margin: 4px 0 22px;
+}
+
+.login-remember input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--vert);
+    cursor: pointer;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.login-error {
+    background: #fee2e2;
+    color: var(--corail-alerte);
+    border: 1px solid #fecdd3;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    text-align: left;
+}
+/* =====================================================
+   AJOUTS : actions du tableau "Employés en attente"
+   (boutons plus visibles + modal de confirmation)
+   ===================================================== */
+
+.actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-modifier {
+    display: inline-block;
+    background: #fff;
+    color: var(--texte-principal);
+    border: 1px solid #d0d5dd;
+    border-radius: 20px;
+    padding: 7px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-modifier:hover {
+    background: #f5f6f8;
+    border-color: #b7bec9;
+}
+
+.btn-valider {
+    background: var(--vert);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.btn-valider:hover {
+    opacity: 0.88;
+}
+
+.btn-supprimer {
+    background: #fde8e8;
+    color: var(--corail-alerte);
+    border: none;
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.btn-supprimer:hover {
+    background: #fbd2d2;
+}
+
+/* ---------- Modal générique (confirmation + succès) ---------- */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 46, 60, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.modal-box {
+    background: #fff;
+    border-radius: 14px;
+    padding: 30px 28px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(11, 46, 60, 0.3);
+}
+
+.modal-box p {
+    font-size: 15px;
+    color: var(--texte-principal);
+    margin: 0 0 24px;
+    line-height: 1.5;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+/* =====================================================
+   AJOUTS : modal de confirmation stylée (icône + titre)
+   ===================================================== */
+
+.modal-box.modal-confirmation {
+    padding: 34px 30px 28px;
+}
+
+.modal-icon-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    font-size: 28px;
+}
+
+.modal-icon-circle.icone-supprimer {
+    background: #fde8e8;
+    color: var(--corail-alerte);
+}
+
+.modal-icon-circle.icone-valider {
+    background: #e3f7f0;
+    color: var(--vert);
+}
+
+.modal-confirmation h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--texte-principal);
+    margin: 0 0 10px;
+}
+
+.modal-confirmation p {
+    font-size: 14px;
+    color: var(--texte-secondaire);
+}
+
+.modal-confirmation p strong.texte-danger {
+    color: var(--corail-alerte);
+    font-weight: 700;
+}
+
+.modal-confirmation hr {
+    border: none;
+    border-top: 1px solid #eef1f4;
+    margin: 4px 0 20px;
+}
+
+.btn-annuler-modal {
+    background: #fff;
+    color: var(--texte-principal);
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    padding: 11px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-annuler-modal:hover {
+    background: #f5f6f8;
+}
+
+.btn-confirmer-supprimer {
+    background: var(--corail-alerte);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-confirmer-supprimer:hover {
+    opacity: 0.9;
+}
+
+.btn-confirmer-valider {
+    background: var(--vert);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-confirmer-valider:hover {
+    opacity: 0.9;
+}

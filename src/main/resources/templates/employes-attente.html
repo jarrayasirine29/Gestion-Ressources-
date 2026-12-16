@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Employés en attente</title>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}" />
+</head>
+<body>
+<main class="main-content" style="max-width:1400px; margin:0 auto; padding:24px 32px;">
+
+    <div class="topbar">
+        <div class="topbar-left">
+            <a href="/menu" class="btn-retour">← Retour au menu</a>
+        </div>
+        <div class="topbar-right">
+            <form class="search-box" method="get" th:action="@{/employes-en-attente}">
+                🔍 <input type="text" name="q" th:value="${filtreQ}" placeholder="Rechercher par nom, prénom..." />
+            </form>
+           
+        </div>
+    </div>
+
+        <div class="page-header">
+            <h1>Employés en attente</h1>
+        </div>
+
+        <!-- Cartes statistiques -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-value" th:text="${totalEnAttente}">0</div>
+                <div class="stat-label">Total en attente</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${nouveauxAujourdHui}">0</div>
+                <div class="stat-label">Nouveaux aujourd'hui</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${enAttentePlusDe7Jours}">0</div>
+                <div class="stat-label">En attente +7 jours</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${totalCeMois}">0</div>
+                <div class="stat-label">Total ce mois</div>
+            </div>
+        </div>
+
+        <!-- Filtres -->
+        <form method="get" th:action="@{/employes-en-attente}" class="filtres-form">
+            <input type="hidden" name="q" th:value="${filtreQ}" />
+            <div class="form-field">
+                <label>Service (MATSER)</label>
+                <select name="matSer">
+                    <option value="">Tous</option>
+                    <option th:each="s : ${services}"
+                            th:value="${s}"
+                            th:text="${s}"
+                            th:selected="${filtreMatSer != null and filtreMatSer == s}">
+                    </option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Qualification (CODQUAL)</label>
+                <select name="codQual">
+                    <option value="">Tous</option>
+                    <option th:each="q : ${qualifications}"
+                            th:value="${q}"
+                            th:text="${q}"
+                            th:selected="${filtreCodQual != null and filtreCodQual == q}">
+                    </option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Date d'embauche</label>
+                <input type="date" name="dateEmbauche" th:value="${filtreDate}" />
+            </div>
+            <div class="form-field">
+                <label>Statut</label>
+                <select name="statut">
+                    <option value="">Tous</option>
+                    <option th:each="s : ${statuts}"
+                            th:value="${s}"
+                            th:text="${s.libelle}"
+                            th:selected="${filtreStatut != null and filtreStatut == s}">
+                    </option>
+                </select>
+            </div>
+            <div class="form-field filtres-actions">
+                <button type="submit" class="btn btn-primary">Filtrer</button>
+                <a th:href="@{/employes-en-attente}" class="btn btn-outline">Réinitialiser</a>
+            </div>
+        </form>
+
+        <!-- Indicateur de recherche active -->
+        <p th:if="${filtreQ != null and !filtreQ.isBlank()}" style="margin:8px 0 16px; font-size:14px; color:var(--texte-secondaire,#6b7280);">
+            Résultats pour « <strong th:text="${filtreQ}">terme</strong> » —
+            <a th:href="@{/employes-en-attente}">effacer la recherche</a>
+        </p>
+
+        <!-- Tableau des employés -->
+        <table class="table-employes">
+            <thead>
+                <tr>
+                    <th>Matricule</th>
+                    <th>Nom complet</th>
+                    <th>Qualification</th>
+                    <th>Service</th>
+                    <th>Date d'embauche</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(employes)}">
+                    <td colspan="7" class="empty-state">Aucun employé en attente pour le moment.</td>
+                </tr>
+                <tr th:each="e : ${employes}">
+                    <td th:text="${e.matEmp}">-</td>
+                    <td th:text="${e.nomComplet}">Nom</td>
+                    <td th:text="${e.codQual != null ? e.codQual : '-'}">-</td>
+                    <td th:text="${e.matSer != null ? e.matSer : '-'}">-</td>
+                    <td th:text="${e.dateEmbauche != null ? #temporals.format(e.dateEmbauche, 'dd/MM/yyyy') : '-'}">-</td>
+                    <td>
+                        <span class="badge-statut" th:classappend="'statut-' + ${e.statutAffiche}" th:text="${e.statutAffiche.libelle}">Nouveau</span>
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <a th:href="@{/employes-en-attente/{matEmp}(matEmp=${e.matEmp})}" class="btn-modifier">Modifier</a>
+                            <form th:action="@{/employes-en-attente/{matEmp}/valider(matEmp=${e.matEmp})}" method="post"
+                                  class="form-action-confirm"
+                                  data-icone="valider"
+                                  data-titre="Confirmer la validation"
+                                  data-message="Voulez-vous valider le dossier de cet employé ?"
+                                  data-confirm-texte="✓ Valider"
+                                  data-confirm-classe="btn-confirmer-valider"
+                                  style="display:inline">
+                                <button type="submit" class="btn-valider">Valider</button>
+                            </form>
+                            <form th:action="@{/employes-en-attente/{matEmp}/supprimer(matEmp=${e.matEmp})}" method="post"
+                                  class="form-action-confirm"
+                                  data-icone="supprimer"
+                                  data-titre="Confirmer la suppression"
+                                  data-message="Êtes-vous sûr de vouloir supprimer cet employé ? Cette action est &lt;strong class='texte-danger'&gt;irréversible&lt;/strong&gt;."
+                                  data-confirm-texte="🗑 Supprimer"
+                                  data-confirm-classe="btn-confirmer-supprimer"
+                                  style="display:inline">
+                                <button type="submit" class="btn-supprimer">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${page.totalPages > 1}">
+            <a th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+               th:href="@{/employes-en-attente(page=${i}, matSer=${filtreMatSer}, codQual=${filtreCodQual}, dateEmbauche=${filtreDate}, statut=${filtreStatut}, q=${filtreQ})}"
+               th:text="${i + 1}"
+               th:classappend="${i == page.number} ? 'active' : ''"
+               class="page-link">1</a>
+        </div>
+
+    </main>
+
+    <!-- Modal de confirmation (Valider / Supprimer) -->
+    <div class="modal-overlay" id="modalConfirmation" style="display:none;">
+        <div class="modal-box modal-confirmation">
+            <div class="modal-icon-circle" id="modalIcone">⚠️</div>
+            <h2 id="modalConfirmationTitre">Confirmer l'action</h2>
+            <p id="modalConfirmationTexte">Voulez-vous vraiment continuer ?</p>
+            <hr>
+            <div class="modal-actions">
+                <button type="button" class="btn-annuler-modal" id="modalAnnuler">✕ Annuler</button>
+                <button type="button" class="btn-confirmer-supprimer" id="modalConfirmer">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de succès (affichée après redirection) -->
+    <div class="modal-overlay" id="modalSucces" style="display:none;">
+        <div class="modal-box">
+            <p id="modalSuccesTexte"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" id="modalSuccesOk">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        (function () {
+            var formEnAttente = null;
+            var modalConfirmation = document.getElementById('modalConfirmation');
+            var modalIcone = document.getElementById('modalIcone');
+            var modalConfirmationTitre = document.getElementById('modalConfirmationTitre');
+            var modalConfirmationTexte = document.getElementById('modalConfirmationTexte');
+            var modalAnnuler = document.getElementById('modalAnnuler');
+            var modalConfirmer = document.getElementById('modalConfirmer');
+
+            var icones = { supprimer: '🗑️', valider: '✅' };
+
+            document.querySelectorAll('.form-action-confirm').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    formEnAttente = form;
+
+                    var type = form.dataset.icone || 'supprimer';
+                    modalIcone.textContent = icones[type] || '⚠️';
+                    modalIcone.className = 'modal-icon-circle icone-' + type;
+
+                    modalConfirmationTitre.textContent = form.dataset.titre || 'Confirmer l\'action';
+                    modalConfirmationTexte.innerHTML = form.dataset.message || 'Voulez-vous vraiment continuer ?';
+
+                    modalConfirmer.textContent = form.dataset.confirmTexte || 'Confirmer';
+                    modalConfirmer.className = form.dataset.confirmClasse || 'btn-confirmer-supprimer';
+
+                    modalConfirmation.style.display = 'flex';
+                });
+            });
+
+            modalAnnuler.addEventListener('click', function () {
+                modalConfirmation.style.display = 'none';
+                formEnAttente = null;
+            });
+
+            modalConfirmer.addEventListener('click', function () {
+                if (formEnAttente) {
+                    formEnAttente.submit();
+                }
+            });
+
+            // Modal de succès après redirection (?valide=1 ou ?supprime=1)
+            var params = new URLSearchParams(window.location.search);
+            var modalSucces = document.getElementById('modalSucces');
+            var modalSuccesTexte = document.getElementById('modalSuccesTexte');
+            var modalSuccesOk = document.getElementById('modalSuccesOk');
+
+            if (params.has('valide')) {
+                modalSuccesTexte.textContent = 'Le dossier a été validé avec succès.';
+                modalSucces.style.display = 'flex';
+            } else if (params.has('supprime')) {
+                modalSuccesTexte.textContent = "L'employé a été supprimé avec succès.";
+                modalSucces.style.display = 'flex';
+            }
+
+            modalSuccesOk.addEventListener('click', function () {
+                modalSucces.style.display = 'none';
+                // Nettoie l'URL pour éviter que le message ne réapparaisse au rafraîchissement
+                window.history.replaceState({}, document.title, window.location.pathname);
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion d'employés | Menu</title>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}" />
+
+    <style>
+        body {
+            margin: 0;
+            background: var(--gris-fond);
+        }
+
+        .menu-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px 60px;
+        }
+
+        .menu-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--texte-principal);
+            margin-bottom: 30px;
+        }
+        .menu-logo svg { color: var(--vert); }
+        .menu-logo strong { color: var(--vert); }
+
+        .menu-titre {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--texte-principal);
+            margin: 0 0 30px;
+        }
+
+        .menu-boutons {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .menu-bouton {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            padding: 20px 24px;
+            border-radius: 16px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(11,46,60,0.12);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .menu-bouton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(11,46,60,0.18);
+        }
+        .menu-bouton .mb-icon {
+            font-size: 22px;
+        }
+
+        .menu-bouton.mb-dashboard { background: var(--bleu-marine); }
+        .menu-bouton.mb-attente   { background: var(--vert); }
+        .menu-bouton.mb-ajouter   { background: var(--violet-badge); }
+
+        .menu-pied {
+            margin-top: 50px;
+            text-align: center;
+            color: var(--texte-secondaire);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="menu-page">
+
+    <div class="menu-logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
+            <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path>
+            <path d="M16 8.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6Z"></path>
+            <path d="M14.5 20c0-2.5 1.9-4.5 4-4.5s4 2 4 4.5" opacity="0.6"></path>
+        </svg>
+        <span>Gestion <strong>d'employés</strong></span>
+    </div>
+
+    <h1 class="menu-titre">Menu</h1>
+
+    <div class="menu-boutons">
+        <a th:href="@{/tableau-de-bord}" class="menu-bouton mb-dashboard">
+            <span class="mb-icon">🏠</span> Tableau de bord
+        </a>
+        <a th:href="@{/employes-en-attente}" class="menu-bouton mb-attente">
+            <span class="mb-icon">👥</span> Employés en attente
+        </a>
+        <a th:href="@{/employes-en-attente/ajouter}" class="menu-bouton mb-ajouter">
+            <span class="mb-icon">➕</span> Ajouter un employé
+        </a>
+    </div>
+
+    <div class="menu-pied">
+        Gestion d'employés — Simplifiez la gestion de votre équipe
+    </div>
+
+</div>
+
+</body>
+</html>

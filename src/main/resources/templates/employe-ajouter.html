@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion d'employés | Ajouter un employé</title>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}" />
+</head>
+<body>
+<main class="main-content" style="max-width:1400px; margin:0 auto; padding:24px 32px;">
+
+    <div class="topbar">
+        <div class="topbar-left">
+            <a href="/menu" class="btn-retour">← Retour au menu</a>
+        </div>
+        <div class="topbar-right">
+            <div class="search-box">
+                🔍 <input type="text" placeholder="Rechercher (employé, email...)" />
+            </div>
+         
+        </div>
+    </div>
+
+        <div class="breadcrumb">
+            <a href="/employes-en-attente">Employés en attente</a> &gt; <span>Ajouter un employé</span>
+        </div>
+
+        <div class="hint" style="background:#fee2e2; border-color:#fecaca; color:#dc2626;"
+             th:if="${erreurFormulaire}" th:text="${erreurFormulaire}">
+        </div>
+
+        <form th:action="@{/employes-en-attente/ajouter}" method="post" th:object="${employe}" id="formEmploye">
+
+            <div class="page-header">
+                <h1>Ajouter un employé</h1>
+                <div class="page-actions">
+                    <a href="/employes-en-attente" class="btn btn-outline">Annuler</a>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </div>
+
+            <p class="hint">* Champs obligatoires : Nom, Prénom, Téléphone portable</p>
+
+            <div class="tabs">
+                <button type="button" class="tab-link active" data-tab="infos">
+                    Informations personnelles
+                </button>
+                <button type="button" class="tab-link" data-tab="enfants">
+                    Enfants
+                </button>
+                <button type="button" class="tab-link" data-tab="experiences">
+                    Expériences
+                </button>
+            </div>
+
+            <!-- ===================== TAB : Informations personnelles ===================== -->
+            <div class="tab-content active" id="tab-infos">
+                <div class="two-columns">
+
+                    <!-- Colonne gauche -->
+                    <div class="panel">
+
+                        <h3>Identification</h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label>Matricule (MATEMP)</label>
+                                <input type="text"
+                                       name="matEmp"
+                                       th:value="${employe.matEmp}"
+                                       readonly
+                                       style="background:#f3f6f7; color:var(--texte-secondaire); cursor:not-allowed;" />
+                            </div>
+
+                            <div class="form-field">
+                                <label>Nom *</label>
+                                <input type="text" name="nom" th:value="${employe.nom}" required />
+                            </div>
+
+                            <div class="form-field">
+                                <label>Prénom *</label>
+                                <input type="text" name="prenom" th:value="${employe.prenom}" required />
+                            </div>
+
+                            <div class="form-field">
+                                <label>Date de naissance</label>
+                                <input type="date" name="dateNaissance" min="1940-01-01" max="2015-12-31" />
+                            </div>
+
+                            <div class="form-field">
+                                <label>Lieu de naissance</label>
+                                <input type="text" name="lieuNaissance" />
+                            </div>
+
+                            <div class="form-field">
+                                <label>Nationalité</label>
+                                <input type="text" name="nationalite" />
+                            </div>
+
+                            <div class="form-field">
+                                <label>Sexe</label>
+                                <select name="sexe">
+                                    <option value="F">Féminin</option>
+                                    <option value="M">Masculin</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label>Situation matrimoniale</label>
+                                <select name="situationMatrimoniale">
+                                    <option value="C">Célibataire</option>
+                                    <option value="M">Marié(e)</option>
+                                    <option value="D">Divorcé(e)</option>
+                                    <option value="V">Veuf / Veuve</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label>Nombre d'enfants</label>
+                                <input type="number" name="nombreEnfants" id="nombreEnfants" value="0" min="0" max="20" />
+                            </div>
+
+                            <div class="form-field">
+                                <label>CIN</label>
+                                <input type="text" name="cin" />
+                            </div>
+
+                            <div class="form-field">
+                                <label>Date CIN</label>
+                                <input type="date" name="dateCin" min="1950-01-01" max="2026-12-31" />
+                            </div>
+
+                        </div>
+
+                        <h3>Sécurité sociale</h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label>Numéro CNSS</label>
+                                <input type="text" name="numCnss" />
+                            </div>
+
+                            <div class="form-field">
+                                <label>Date CNSS</label>
+                                <input type="date" name="dateCnss" min="1950-01-01" max="2026-12-31" />
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Colonne droite -->
+                    <div class="panel">
+
+                        <h3>Coordonnées</h3>
+
+                        <div class="form-field">
+                            <label>Email</label>
+                            <input type="email" name="email" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Téléphone portable *</label>
+                            <input type="text" name="telPortable" th:value="${employe.telPortable}" required />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Téléphone fixe</label>
+                            <input type="text" name="telFixe" />
+                        </div>
+
+                        <div class="form-field">
+                            <label>Adresse</label>
+                            <textarea name="adresse"></textarea>
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label>Ville</label>
+                                <input type="text" name="ville" />
+                            </div>
+
+                            <div class="form-field">
+                                <label>Code postal</label>
+                                <input type="text" name="codePostal" />
+                            </div>
+
+                        </div>
+
+                        <h3>Poste</h3>
+
+                        <div class="form-field">
+                            <label>Service (MATSER)</label>
+                            <input type="text"
+                                   name="matSer"
+                                   list="liste-services"
+                                   placeholder="Rechercher un service..." />
+
+                            <datalist id="liste-services">
+                                <option value="Accueil d'urgence"></option>
+                                <option value="Accueil principale"></option>
+                                <option value="Achat"></option>
+                                <option value="Archive"></option>
+                                <option value="Aéroport"></option>
+                                <option value="Bloc ccv"></option>
+                                <option value="Bloc opératoire"></option>
+                                <option value="Bloc Opératoire-anesth"></option>
+                                <option value="Brancardage"></option>
+                                <option value="Caisse"></option>
+                                <option value="Cardiologie"></option>
+                                <option value="Cathétérisme"></option>
+                                <option value="Centre rif"></option>
+                                <option value="CIM"></option>
+                                <option value="Comptabilité"></option>
+                                <option value="Consultation"></option>
+                                <option value="Consultation-Neurologie"></option>
+                                <option value="Consultations ccv"></option>
+                                <option value="Coursier"></option>
+                                <option value="Cuisine"></option>
+                                <option value="Cuisine/hospitalisation"></option>
+                                <option value="Déchocage"></option>
+                                <option value="Endoscopie"></option>
+                                <option value="Facturation"></option>
+                                <option value="Finance"></option>
+                                <option value="Honoraires"></option>
+                                <option value="Hospit 1er Etage"></option>
+                                <option value="Hospit 2éme Etage"></option>
+                                <option value="kinésithérapie"></option>
+                                <option value="Laboratoire"></option>
+                                <option value="Maintenance"></option>
+                                <option value="Marketing"></option>
+                                <option value="Matérnité"></option>
+                                <option value="Ménage"></option>
+                                <option value="Pharmacie"></option>
+                                <option value="Prise des rendez vous"></option>
+                                <option value="Prise en Charge"></option>
+                                <option value="Prise en Charge Inter"></option>
+                                <option value="Radiologie"></option>
+                                <option value="Rea Adult"></option>
+                                <option value="Rea ccv"></option>
+                                <option value="Recouvrement"></option>
+                                <option value="Remboursement"></option>
+                                <option value="Ressources Humaines"></option>
+                                <option value="Salle de reveil"></option>
+                                <option value="Service Sociale"></option>
+                                <option value="Standard"></option>
+                                <option value="Stérilisation"></option>
+                                <option value="Sécurité"></option>
+                                <option value="Urologie"></option>
+                                <option value="Usic"></option>
+                            </datalist>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Qualification (CODQUAL)</label>
+                            <input type="text"
+                                   name="codQual"
+                                   list="liste-qualifications"
+                                   placeholder="Rechercher un métier..." />
+
+                            <datalist id="liste-qualifications">
+                                <option value="Achat"></option>
+                                <option value="Agent Administratif"></option>
+                                <option value="Agent d'Accueil"></option>
+                                <option value="Agent d'Accueil nuit"></option>
+                                <option value="Agent d'Accueil RX"></option>
+                                <option value="Agent de Comptabilité"></option>
+                                <option value="Agent de Facturation"></option>
+                                <option value="Agent de Recouvrement"></option>
+                                <option value="Agent de restauration"></option>
+                                <option value="Agent de Securité"></option>
+                                <option value="Agent de Securité ADPE"></option>
+                                <option value="Agent de Securité Extension"></option>
+                                <option value="Agent de service"></option>
+                                <option value="Agent PEC"></option>
+                                <option value="Agent PEC - Assurances Inter"></option>
+                                <option value="Aide Comptable"></option>
+                                <option value="Aide Gouvernante"></option>
+                                <option value="Aide Manip Radio"></option>
+                                <option value="Aide Opératoire"></option>
+                                <option value="Aide Pharmacien"></option>
+                                <option value="Aide Pharmacienne"></option>
+                                <option value="Aide soignant"></option>
+                                <option value="Aide soignante"></option>
+                                <option value="Archiviste"></option>
+                                <option value="Assistante Financière"></option>
+                                <option value="Assistante R.H"></option>
+                                <option value="Assistante Sociale"></option>
+                                <option value="Brancardier"></option>
+                                <option value="Caissier"></option>
+                                <option value="Chargé d'Administration"></option>
+                                <option value="Chargé de Mission"></option>
+                                <option value="Chargé Pdt de ménage"></option>
+                                <option value="Chef de Securité"></option>
+                                <option value="Comptable"></option>
+                                <option value="Cordinateur pec"></option>
+                                <option value="Coursier"></option>
+                                <option value="Coursier - dédié pharmacie"></option>
+                                <option value="Cuisinier"></option>
+                                <option value="Cuisinière"></option>
+                                <option value="DM"></option>
+                                <option value="Femme de Ménage"></option>
+                                <option value="Gestion des Entreprises"></option>
+                                <option value="Gouvernante"></option>
+                                <option value="Infirmier Anesthésiste"></option>
+                                <option value="Infirmier Auxiliaire"></option>
+                                <option value="Infirmier polyvalent"></option>
+                                <option value="Infirmière Anesthésiste"></option>
+                                <option value="Infirmière Auxiliaire"></option>
+                                <option value="Infirmière Polyvalente"></option>
+                                <option value="Jardinier"></option>
+                                <option value="kinésithérapeute"></option>
+                                <option value="Major Bloc ccv"></option>
+                                <option value="Major Bloc Opératoire"></option>
+                                <option value="Major Cathé"></option>
+                                <option value="Major Hospit 1er Etage"></option>
+                                <option value="Major Rea Adult"></option>
+                                <option value="Major Rea ccv"></option>
+                                <option value="Nutritionniste-Diététiste"></option>
+                                <option value="Néonatale"></option>
+                                <option value="Panseur Nuit"></option>
+                                <option value="Panseuse"></option>
+                                <option value="Peintre"></option>
+                                <option value="Plancheuse"></option>
+                                <option value="Plombier"></option>
+                                <option value="Recouvrement"></option>
+                                <option value="Resp. Secrétaire Médicale"></option>
+                                <option value="Responsable Achat"></option>
+                                <option value="Responsable Caisse"></option>
+                                <option value="Responsable d'Accueil"></option>
+                                <option value="Responsable Facturation"></option>
+                                <option value="Responsable Financiére"></option>
+                                <option value="Responsable Honoraires"></option>
+                                <option value="Responsable Maintenance"></option>
+                                <option value="Responsable Marketing"></option>
+                                <option value="Responsable PEC"></option>
+                                <option value="Responsable Pharmacienne"></option>
+                                <option value="Responsable R.H"></option>
+                                <option value="Responsable Recouvrement"></option>
+                                <option value="Sage Femme"></option>
+                                <option value="Secretaire (vide Pharmacie)"></option>
+                                <option value="Secrétaire de Direction"></option>
+                                <option value="Secrétaire Médicale"></option>
+                                <option value="Standardiste"></option>
+                                <option value="Technicien"></option>
+                                <option value="Technicien Biomedicale"></option>
+                                <option value="Technicien Informatique"></option>
+                                <option value="Technicien Laboratoire"></option>
+                                <option value="Technicien Radiologie"></option>
+                            </datalist>
+                        </div>
+
+                        <!-- ===== Catégorie ===== -->
+
+                        <div class="form-field">
+                            <label>Catégorie (CATEG)</label>
+
+                            <input type="text"
+                                   th:field="*{categ}"
+                                   list="liste-categories"
+                                   maxlength="5"
+                                   placeholder="Ex : A, B, Cadre" />
+
+                            <datalist id="liste-categories">
+                                <option value="A"></option>
+                                <option value="B"></option>
+                                <option value="Cadre"></option>
+                            </datalist>
+                        </div>
+
+                        <!-- ================================ -->
+
+                        <div class="form-field">
+                            <label>Date d'embauche</label>
+                            <input type="date"
+                                   name="dateEmbauche"
+                                   min="1950-01-01" max="2026-12-31"
+                                   th:value="${employe.dateEmbauche}" />
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ===================== TAB : Enfants ===================== -->
+            <div class="tab-content" id="tab-enfants">
+                <div class="panel">
+                    <h3>Enfants</h3>
+                    <p class="hint">
+                        Le nombre de lignes ci-dessous se synchronise automatiquement avec le champ
+                        "Nombre d'enfants" saisi dans l'onglet Informations personnelles.
+                    </p>
+
+                    <table class="table-dynamique" id="table-enfants">
+                        <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Date de naissance</th>
+                            <th>Niveau scolaire</th>
+                            <th>Rang</th>
+                            <th>Emploi</th>
+                            <th>Handicapé</th>
+                            <th>Pris en charge</th>
+                            <th>Non boursier</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="lignes-enfants">
+                        <!-- les lignes sont ajoutees ici dynamiquement -->
+                        </tbody>
+                    </table>
+
+                    <button type="button" class="btn btn-outline" id="btn-ajouter-enfant">
+                        + Ajouter un enfant
+                    </button>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-experiences">
+                <div class="panel">
+                    <h3>Expériences professionnelles</h3>
+
+                    <table class="table-dynamique" id="table-experiences">
+                        <thead>
+                        <tr>
+                            <th>Poste</th>
+                            <th>Lieu</th>
+                            <th>Date début</th>
+                            <th>Date fin</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="lignes-experiences">
+                        <!-- les lignes sont ajoutees ici dynamiquement par le bouton ci-dessous -->
+                        </tbody>
+                    </table>
+
+                    <button type="button" class="btn btn-outline" id="btn-ajouter-experience">
+                        + Ajouter une expérience
+                    </button>
+                </div>
+            </div>
+
+        </form>
+
+    </main>
+
+<script th:src="@{/js/app.js}"></script>
+
+<script>
+
+    const lignesEnfants = document.getElementById('lignes-enfants');
+    const champNombreEnfants = document.getElementById('nombreEnfants');
+    let syncEnCours = false; // evite les boucles infinies entre le champ et le tableau
+
+    // Cree une ligne "enfant". Chaque checkbox est couplee a un input hidden de meme
+    // "name" place juste avant elle : le hidden envoie toujours "false", et si la case
+    // est cochee son onchange met a jour la valeur du hidden en "true" juste avant l'envoi.
+    // Cela garantit qu'une seule valeur par ligne est soumise (donc l'index reste aligne
+    // avec enfantNom cote controller), que la case soit cochee ou non.
+    function creerLigneEnfant() {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><input type="text" name="enfantNom" placeholder="Nom de l'enfant"></td>
+            <td><input type="date" name="enfantDatNais" min="1940-01-01" max="2026-12-31"></td>
+            <td><input type="text" name="enfantNivScol" placeholder="Niveau scolaire"></td>
+            <td><input type="number" name="enfantRang" placeholder="Rang"></td>
+            <td><input type="text" name="enfantEmploi" placeholder="Emploi (si travaille)"></td>
+            <td class="cell-checkbox">
+                <input type="hidden" name="enfantEnducap" value="false">
+                <input type="checkbox" class="chk-bool" data-cible="enfantEnducap">
+            </td>
+            <td class="cell-checkbox">
+                <input type="hidden" name="enfantPriseCharge" value="false">
+                <input type="checkbox" class="chk-bool" data-cible="enfantPriseCharge">
+            </td>
+            <td class="cell-checkbox">
+                <input type="hidden" name="enfantNonBoursier" value="false">
+                <input type="checkbox" class="chk-bool" data-cible="enfantNonBoursier">
+            </td>
+            <td><button type="button" class="btn btn-outline btn-supprimer-ligne">Supprimer</button></td>
+        `;
+        return tr;
+    }
+
+    function ajouterLigneEnfant() {
+        lignesEnfants.appendChild(creerLigneEnfant());
+        synchroniserChampNombre();
+    }
+
+    // Ajoute ou retire des lignes pour que leur nombre corresponde a "n"
+    function genererLignesEnfants(n) {
+        const nombreCible = Math.max(0, Math.min(20, n || 0));
+        const lignesActuelles = lignesEnfants.querySelectorAll('tr').length;
+
+        if (nombreCible > lignesActuelles) {
+            for (let i = lignesActuelles; i < nombreCible; i++) {
+                lignesEnfants.appendChild(creerLigneEnfant());
+            }
+        } else if (nombreCible < lignesActuelles) {
+            // on retire les dernieres lignes en trop (les plus recentes)
+            for (let i = lignesActuelles; i > nombreCible; i--) {
+                const derniere = lignesEnfants.lastElementChild;
+                if (derniere) derniere.remove();
+            }
+        }
+    }
+
+    // Met a jour le champ "Nombre d'enfants" pour qu'il reflete le nombre de lignes reel
+    function synchroniserChampNombre() {
+        if (!champNombreEnfants) return;
+        syncEnCours = true;
+        champNombreEnfants.value = lignesEnfants.querySelectorAll('tr').length;
+        syncEnCours = false;
+    }
+
+    // Quand l'utilisateur change "Nombre d'enfants" -> on regenere les lignes
+    if (champNombreEnfants) {
+        champNombreEnfants.addEventListener('input', function () {
+            if (syncEnCours) return;
+            genererLignesEnfants(parseInt(champNombreEnfants.value, 10));
+        });
+
+        // Generation initiale si un nombre est deja present (ex: rechargement de page)
+        const valeurInitiale = parseInt(champNombreEnfants.value, 10);
+        if (valeurInitiale > 0) {
+            genererLignesEnfants(valeurInitiale);
+        }
+    }
+
+    // Bouton "+ Ajouter un enfant" : ajoute une ligne manuellement et met a jour le compteur
+    document.getElementById('btn-ajouter-enfant').addEventListener('click', ajouterLigneEnfant);
+
+    // Suppression d'une ligne + synchronisation des checkboxes + du compteur
+    lignesEnfants.addEventListener('click', function (e) {
+        if (e.target.classList.contains('btn-supprimer-ligne')) {
+            e.target.closest('tr').remove();
+            synchroniserChampNombre();
+        }
+    });
+
+    // Synchronise chaque checkbox avec son hidden juste avant elle
+    lignesEnfants.addEventListener('change', function (e) {
+        if (e.target.classList.contains('chk-bool')) {
+            const hidden = e.target.previousElementSibling;
+            if (hidden && hidden.type === 'hidden') {
+                hidden.value = e.target.checked ? 'true' : 'false';
+            }
+        }
+    });
+
+    // ================== Gestion dynamique des lignes "Expériences" ==================
+    document.getElementById('btn-ajouter-experience').addEventListener('click', function () {
+        const tbody = document.getElementById('lignes-experiences');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><input type="text" name="expPoste" placeholder="Poste occupé"></td>
+            <td><input type="text" name="expLieu" placeholder="Lieu"></td>
+            <td><input type="date" name="expDatDeb" min="1950-01-01" max="2026-12-31"></td>
+            <td><input type="date" name="expDatFin" min="1950-01-01" max="2026-12-31"></td>
+            <td><button type="button" class="btn btn-outline btn-supprimer-ligne">Supprimer</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById('lignes-experiences').addEventListener('click', function (e) {
+        if (e.target.classList.contains('btn-supprimer-ligne')) {
+            e.target.closest('tr').remove();
+        }
+    });
+
+    // ================== Garde-fou : dates invalides (ex: année à 5 chiffres) ==================
+    // Certains navigateurs laissent parfois passer une frappe rapide dans le champ "année"
+    // d'un <input type="date"> (ex: 19080-06-15). On bloque l'envoi si une date du formulaire
+    // a une année qui n'est pas sur 4 chiffres ou qui sort d'une plage raisonnable.
+    document.getElementById('formEmploye').addEventListener('submit', function (e) {
+        const champsDate = this.querySelectorAll('input[type="date"]');
+        for (const champ of champsDate) {
+            if (!champ.value) continue;
+            const annee = parseInt(champ.value.split('-')[0], 10);
+            if (String(annee).length !== 4 || annee < 1900 || annee > 2026) {
+                e.preventDefault();
+                alert('Une date saisie est invalide (année : ' + annee + '). Merci de la corriger avant d\'enregistrer.');
+                champ.focus();
+                return;
+            }
+        }
+    });
+</script>
+</body>
+</html>

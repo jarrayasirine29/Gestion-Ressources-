@@ -95,61 +95,52 @@ The application is organized into the following layers:
 ```text
 projet-gestion-employes/
 │
-├── pom.xml
-├── README.md
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── com/
+│       │       └── maintenance/
+│       │           │
+│       │           ├── controller/
+│       │           │   ├── DashboardController.java
+│       │           │   ├── EmployeController.java
+│       │           │   └── LoginController.java
+│       │           │
+│       │           ├── model/
+│       │           │   ├── Employe.java
+│       │           │   ├── Enfant.java
+│       │           │   ├── Experience.java
+│       │           │   ├── PredictionIA.java
+│       │           │   ├── StatutEmploye.java
+│       │           │   └── Utilisateur.java
+│       │           │
+│       │           └── repository/
+│       │               ├── EmployeRepository.java
+│       │               ├── EnfantRepository.java
+│       │               ├── ExperienceRepository.java
+│       │               ├── PredictionIARepository.java
+│       │               └── UtilisateurRepository.java
+│       │
+│       └── resources/
+│           ├── static/
+│           │   ├── css/
+│           │   │   └── style.css
+│           │   │
+│           │   └── js/
+│           │       └── app.js
+│           │
+│           ├── templates/
+│           │   ├── Menu.html
+│           │   ├── employe-ajouter.html
+│           │   ├── employe-details.html
+│           │   ├── employes-attente.html
+│           │   ├── login.html
+│           │   └── tableau-de-bord.html
+│           │
+│           └── application.properties.example
 │
-└── src/
-    ├── main/
-    │   ├── java/com/noura/gestion_employes/
-    │   │   │
-    │   │   ├── GestionEmployesApplication.java
-    │   │   │
-    │   │   ├── config/
-    │   │   │   ├── SecurityConfig.java
-    │   │   │   └── DataInitializer.java
-    │   │   │
-    │   │   ├── controller/
-    │   │   │   ├── LoginController.java
-    │   │   │   ├── DashboardController.java
-    │   │   │   └── EmployeController.java
-    │   │   │
-    │   │   ├── service/
-    │   │   │   ├── EmployeService.java
-    │   │   │   ├── EnfantService.java
-    │   │   │   ├── ExperienceService.java
-    │   │   │   ├── StatistiqueService.java
-    │   │   │   └── CustomUserDetailsService.java
-    │   │   │
-    │   │   ├── repository/
-    │   │   │   ├── EmployeRepository.java
-    │   │   │   ├── EnfantRepository.java
-    │   │   │   ├── ExperienceRepository.java
-    │   │   │   └── UtilisateurRepository.java
-    │   │   │
-    │   │   ├── model/
-    │   │   │   ├── Employe.java
-    │   │   │   ├── Enfant.java
-    │   │   │   ├── Experience.java
-    │   │   │   ├── Utilisateur.java
-    │   │   │   └── StatutEmploye.java
-    │   │   │
-    │   │   ├── dto/
-    │   │   │   └── SerieDonnees.java
-    │   │   │
-    │   │   ├── mapper/
-    │   │   │   └── FormulaireEmployeMapper.java
-    │   │   │
-    │   │   └── exception/
-    │   │       ├── RessourceIntrouvableException.java
-    │   │       └── GlobalExceptionHandler.java
-    │   │
-    │   └── resources/
-    │       ├── application.properties
-    │       ├── templates/
-    │       └── static/
-    │
-    └── test/
-        └── java/com/noura/gestion_employes/
+├── .gitignore
+└── README.md
 ```
 
 ## Database Design
